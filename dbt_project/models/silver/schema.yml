@@ -1,0 +1,249 @@
+version: 2
+
+models:
+  - name: stg_transactions
+    description: "Cleaned, deduplicated, valid-amount transactions (11,747 rows) materialized incrementally with a 3-day updated_at merge lookback to handle late-arriving updates without duplicate inflation."
+    columns:
+      - name: transaction_id
+        description: "Unique transaction primary key after deterministic deduplication."
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Customer business key (broken FKs such as C99999 are preserved and flagged)."
+        data_tests:
+          - not_null
+      - name: branch_id
+        description: "Branch business key (broken FKs such as B999 are preserved and flagged)."
+        data_tests:
+          - not_null
+      - name: transaction_date
+        description: "Transaction event timestamp."
+        data_tests:
+          - not_null
+      - name: transaction_date_day
+        description: "Calendar date of the transaction event."
+        data_tests:
+          - not_null
+      - name: amount
+        description: "Strictly positive transaction amount in native currency (NULL and non-positive amounts are quarantined)."
+        data_tests:
+          - not_null
+      - name: currency
+        description: "Native transaction currency code (IDR or USD); never mixed in aggregations."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['IDR', 'USD']
+      - name: transaction_status
+        description: "Normalized transaction lifecycle status."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['SUCCESS', 'PENDING', 'FAILED']
+      - name: updated_at
+        description: "Last update timestamp used for incremental lookback and lag calculation."
+        data_tests:
+          - not_null
+      - name: update_lag_hours
+        description: "Hours elapsed between transaction_date and updated_at."
+        data_tests:
+          - not_null
+      - name: is_late_updated
+        description: "True when update_lag_hours exceeds 24 hours."
+        data_tests:
+          - not_null
+      - name: is_broken_customer_fk
+        description: "True when customer_id does not exist in stg_customers."
+        data_tests:
+          - not_null
+      - name: is_broken_branch_fk
+        description: "True when branch_id does not exist in stg_branches."
+        data_tests:
+          - not_null
+      - name: is_tx_before_branch_opening
+        description: "True when transaction_date_day precedes the matched branch opening_date."
+        data_tests:
+          - not_null
+      - name: _batch_id
+        description: "Bronze ingestion batch identifier."
+        data_tests:
+          - not_null
+
+  - name: stg_customers
+    description: "Cleaned, deduplicated customer master (7,000 unique customers) using deterministic KYC/status/registration priority while retaining INACTIVE customers."
+    columns:
+      - name: customer_id
+        description: "Unique customer business key."
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_name
+        description: "Trimmed customer full name."
+        data_tests:
+          - not_null
+      - name: customer_status
+        description: "Normalized customer account status (ACTIVE or INACTIVE)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ACTIVE', 'INACTIVE']
+      - name: is_active
+        description: "Boolean flag indicating whether customer_status is ACTIVE."
+        data_tests:
+          - not_null
+      - name: kyc_status
+        description: "Normalized KYC verification status."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['VERIFIED', 'PENDING', 'REJECTED']
+      - name: phone_digits
+        description: "Normalized numeric-only customer phone digits."
+        data_tests:
+          - not_null
+      - name: _batch_id
+        description: "Bronze ingestion batch identifier."
+        data_tests:
+          - not_null
+
+  - name: stg_branches
+    description: "Cleaned branch master (30 unique branches) retaining INACTIVE branches and exposing explicit governance flags for name/city mismatch and opening_date anomalies."
+    columns:
+      - name: branch_id
+        description: "Unique branch business key."
+        data_tests:
+          - unique
+          - not_null
+      - name: branch_name
+        description: "Trimmed branch display name."
+        data_tests:
+          - not_null
+      - name: branch_status
+        description: "Normalized branch operational status (ACTIVE or INACTIVE)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ACTIVE', 'INACTIVE']
+      - name: is_active
+        description: "Boolean flag indicating whether branch_status is ACTIVE."
+        data_tests:
+          - not_null
+      - name: has_name_city_mismatch
+        description: "Governance flag: true when branch_name does not contain city (27/30 branches)."
+        data_tests:
+          - not_null
+      - name: has_tx_before_opening
+        description: "Governance flag: true when opening_date is later than the branch's first valid transaction date (B003, B013, B017, B018)."
+        data_tests:
+          - not_null
+      - name: _batch_id
+        description: "Bronze ingestion batch identifier."
+        data_tests:
+          - not_null
+
+  - name: quarantine_records
+    description: "Unified Silver quarantine ledger capturing every superseded duplicate or invalid-amount row excluded from Silver clean tables across all Bronze sources (553 tx + 100 customer + 0 branch = 653 rows)."
+    columns:
+      - name: quarantine_id
+        description: "Unique quarantine event identifier."
+        data_tests:
+          - unique
+          - not_null
+      - name: source_table
+        description: "Source Bronze table name."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['raw.transactions', 'raw.customers', 'raw.branches']
+      - name: record_pk
+        description: "Natural primary key of the quarantined record."
+        data_tests:
+          - not_null
+      - name: quarantine_reason
+        description: "Primary deterministic reason why the row was quarantined (no double-counting)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - 'DUPLICATE_TRANSACTION_ID'
+                  - 'NULL_AMOUNT'
+                  - 'NEGATIVE_AMOUNT'
+                  - 'DUPLICATE_CUSTOMER_ID'
+                  - 'DUPLICATE_OR_INVALID_BRANCH_ID'
+      - name: raw_payload_json
+        description: "Full original Bronze record serialized as JSON for forensic audit and replay."
+        data_tests:
+          - not_null
+      - name: _batch_id
+        description: "Bronze ingestion batch identifier."
+        data_tests:
+          - not_null
+
+  - name: stg_mismatched_transactions
+    description: "Staging feed for SCD Type 2 snapshot capturing all anomalous/mismatched transactions: superseded duplicates (300), invalid amounts (253), and broken-FK transactions (155)."
+    columns:
+      - name: mismatch_key
+        description: "Unique mismatch identifier (transaction_id + _row_num)."
+        data_tests:
+          - unique
+          - not_null
+      - name: mismatch_category
+        description: "High-level mismatch category."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['DUPLICATE', 'INVALID_AMOUNT', 'BROKEN_FK']
+      - name: mismatch_reason
+        description: "Specific mismatch classification."
+        data_tests:
+          - not_null
+      - name: is_quarantined
+        description: "True if excluded from Silver/Gold fact table; false if retained with Unknown Member surrogate key."
+        data_tests:
+          - not_null
+
+  - name: stg_mismatched_customers
+    description: "Staging feed for SCD Type 2 snapshot capturing all 100 superseded duplicate customer records with conflicting KYC/contact attributes."
+    columns:
+      - name: mismatch_key
+        description: "Unique mismatch identifier (customer_id + _row_num)."
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Duplicate customer business key."
+        data_tests:
+          - not_null
+      - name: mismatch_reason
+        description: "Specific mismatch classification."
+        data_tests:
+          - not_null
+
+  - name: stg_mismatched_branches
+    description: "Staging feed for SCD Type 2 snapshot capturing all 28 inconsistent branch master records (name/city mismatches and/or opening_date after first transaction)."
+    columns:
+      - name: branch_id
+        description: "Unique branch identifier for the anomalous branch."
+        data_tests:
+          - unique
+          - not_null
+      - name: mismatch_category
+        description: "High-level branch governance anomaly category."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['NAME_CITY_AND_OPENING_DATE', 'NAME_CITY_MISMATCH', 'TX_BEFORE_OPENING_DATE']
+      - name: mismatch_reason
+        description: "Specific branch mismatch classification."
+        data_tests:
+          - not_null

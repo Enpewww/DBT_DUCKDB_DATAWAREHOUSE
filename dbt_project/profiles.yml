@@ -1,0 +1,8 @@
+retail_dwh:
+  target: "{{ env_var('DBT_TARGET') }}"
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH') }}"
+      schema: main
+      threads: 4

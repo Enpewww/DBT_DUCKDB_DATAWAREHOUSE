@@ -1,0 +1,33 @@
+# Environment secrets
+.env
+
+# Python environments and caches
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# dbt build artifacts, local user cookie, and logs
+dbt_project/target/
+dbt_project/logs/
+dbt_project/dbt_packages/
+.user.yml
+
+# Airflow runtime logs (keep folder placeholder tracked)
+logs/*
+!logs/.gitkeep
+
+# Note: validation_html/.gitkeep and alerts/.gitkeep are intentionally tracked
+
+# DuckDB write-ahead logs
+*.duckdb.wal
+*.dwh.wal
+
+# Temporary and Excel lock files
+~$*.xlsx
+*.tmp
+
+# OS metadata
+.DS_Store

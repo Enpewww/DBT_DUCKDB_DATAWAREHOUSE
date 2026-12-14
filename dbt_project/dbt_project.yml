@@ -1,0 +1,35 @@
+name: 'retail_dwh'
+version: '1.0.0'
+config-version: 2
+
+profile: 'retail_dwh'
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+seed-paths: ["seeds"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  lookback_days: "{{ env_var('INCREMENTAL_LOOKBACK_DAYS') | int }}"
+
+models:
+  retail_dwh:
+    silver:
+      +schema: "{{ env_var('DBT_SILVER_SCHEMA') }}"
+      +materialized: table
+    gold:
+      +schema: "{{ env_var('DBT_GOLD_SCHEMA') }}"
+      +materialized: table
+    mart:
+      +schema: "{{ env_var('DBT_MART_SCHEMA') }}"
+      +materialized: table
+
+snapshots:
+  retail_dwh:
+    +target_schema: "{{ env_var('DBT_SNAPSHOT_SCHEMA') }}"

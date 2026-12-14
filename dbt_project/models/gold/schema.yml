@@ -1,0 +1,157 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: "Gold customer dimension (7,001 rows: 7,000 deduplicated customers + 1 Unknown Member with customer_sk = -1 for broken FK resolution)."
+    columns:
+      - name: customer_sk
+        description: "Deterministic surrogate key (>= 1 for known customers, -1 for Unknown Member)."
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Natural customer business key ('UNKNOWN' for surrogate key -1)."
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_status
+        description: "Customer account status (ACTIVE, INACTIVE, or UNKNOWN)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ACTIVE', 'INACTIVE', 'UNKNOWN']
+      - name: kyc_status
+        description: "Customer KYC status (VERIFIED, PENDING, REJECTED, or UNKNOWN)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['VERIFIED', 'PENDING', 'REJECTED', 'UNKNOWN']
+      - name: is_unknown_member
+        description: "True only for the sentinel Unknown Member row (customer_sk = -1)."
+        data_tests:
+          - not_null
+
+  - name: dim_branch
+    description: "Gold branch dimension (31 rows: 30 branches + 1 Unknown Member with branch_sk = -1 for broken FK resolution)."
+    columns:
+      - name: branch_sk
+        description: "Deterministic surrogate key (>= 1 for known branches, -1 for Unknown Member)."
+        data_tests:
+          - unique
+          - not_null
+      - name: branch_id
+        description: "Natural branch business key ('UNKNOWN' for surrogate key -1)."
+        data_tests:
+          - unique
+          - not_null
+      - name: branch_status
+        description: "Branch operational status (ACTIVE, INACTIVE, or UNKNOWN)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ACTIVE', 'INACTIVE', 'UNKNOWN']
+      - name: has_name_city_mismatch
+        description: "Governance flag indicating mismatch between branch_name and city."
+        data_tests:
+          - not_null
+      - name: has_tx_before_opening
+        description: "Governance flag indicating transactions occurred before branch opening_date."
+        data_tests:
+          - not_null
+      - name: is_unknown_member
+        description: "True only for the sentinel Unknown Member row (branch_sk = -1)."
+        data_tests:
+          - not_null
+
+  - name: dim_date
+    description: "Gold calendar date dimension spanning 2016-01-01 through 2026-12-31."
+    columns:
+      - name: date_sk
+        description: "Integer YYYYMMDD surrogate key."
+        data_tests:
+          - unique
+          - not_null
+      - name: full_date
+        description: "Calendar date."
+        data_tests:
+          - unique
+          - not_null
+      - name: year
+        description: "4-digit calendar year."
+        data_tests:
+          - not_null
+      - name: quarter
+        description: "Calendar quarter (1-4)."
+        data_tests:
+          - not_null
+      - name: month
+        description: "Calendar month (1-12)."
+        data_tests:
+          - not_null
+      - name: is_weekend
+        description: "True for Saturday and Sunday."
+        data_tests:
+          - not_null
+
+  - name: fct_transactions
+    description: "Gold transaction fact table (11,747 rows) materialized incrementally with a 3-day updated_at MERGE lookback, zero NULL foreign keys, and Unknown Member (-1) resolution for broken FKs."
+    columns:
+      - name: transaction_id
+        description: "Unique transaction grain primary key."
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_sk
+        description: "Foreign key to dim_customer (-1 when customer_id is a broken FK)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_sk
+      - name: branch_sk
+        description: "Foreign key to dim_branch (-1 when branch_id is a broken FK)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_branch')
+                field: branch_sk
+      - name: date_sk
+        description: "Foreign key to dim_date."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_sk
+      - name: amount
+        description: "Strictly positive transaction amount in native currency."
+        data_tests:
+          - not_null
+      - name: currency
+        description: "Native currency code (IDR or USD); never mixed."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['IDR', 'USD']
+      - name: is_broken_customer_fk
+        description: "True when source customer_id was not found in dim_customer."
+        data_tests:
+          - not_null
+      - name: is_broken_branch_fk
+        description: "True when source branch_id was not found in dim_branch."
+        data_tests:
+          - not_null
+      - name: is_late_updated
+        description: "True when updated_at lags transaction_date by more than 24 hours."
+        data_tests:
+          - not_null
+      - name: is_tx_before_branch_opening
+        description: "True when transaction date precedes branch opening_date."
+        data_tests:
+          - not_null

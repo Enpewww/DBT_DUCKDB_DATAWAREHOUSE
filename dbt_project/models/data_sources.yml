@@ -1,0 +1,160 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Bronze raw layer ingested from CSV data sources into DuckDB with lineage metadata."
+    schema: "{{ env_var('DBT_RAW_SCHEMA') }}"
+    tables:
+      - name: transactions
+        description: "Raw financial transaction events ingested from transactions.csv (12,300 rows including duplicates, invalid amounts, and broken FKs)."
+        config:
+          loaded_at_field: _ingested_at
+          freshness:
+            warn_after: {count: 24, period: hour}
+            error_after: {count: 72, period: hour}
+        columns:
+          - name: transaction_id
+            description: "Source transaction identifier (may contain duplicates in Bronze; never null)."
+            data_tests:
+              - not_null
+          - name: customer_id
+            description: "Customer identifier referencing raw.customers (includes broken FK values such as C99999)."
+          - name: branch_id
+            description: "Branch identifier referencing raw.branches (includes broken FK values such as B999)."
+          - name: transaction_date
+            description: "Timestamp when the transaction occurred."
+          - name: amount
+            description: "Transaction amount in native currency (contains nulls and negative values in Bronze)."
+          - name: payment_method
+            description: "Payment method used for the transaction."
+          - name: transaction_status
+            description: "Transaction lifecycle status."
+          - name: channel
+            description: "Channel through which the transaction was initiated."
+          - name: updated_at
+            description: "Last update timestamp of the transaction record (used for incremental lookback)."
+          - name: merchant_category
+            description: "Merchant category label."
+          - name: device_type
+            description: "Device type used by the customer."
+          - name: currency
+            description: "Native transaction currency code (IDR or USD)."
+          - name: fraud_flag
+            description: "Fraud indicator flag from the source system."
+          - name: promo_code
+            description: "Optional promotional code applied to the transaction."
+          - name: _row_num
+            description: "1-based row number assigned during Bronze ingestion."
+          - name: _source_file
+            description: "Source CSV filename."
+          - name: _batch_id
+            description: "Unique Bronze ingestion batch identifier."
+          - name: _ingested_at
+            description: "UTC timestamp when the record was ingested into Bronze."
+
+      - name: customers
+        description: "Raw customer master records ingested from customers.csv (7,100 rows including 100 duplicate customer_ids)."
+        config:
+          loaded_at_field: _ingested_at
+          freshness:
+            warn_after: {count: 24, period: hour}
+            error_after: {count: 72, period: hour}
+        columns:
+          - name: customer_id
+            description: "Source customer identifier (may contain duplicates in Bronze; never null)."
+            data_tests:
+              - not_null
+          - name: customer_name
+            description: "Full name of the customer."
+          - name: city
+            description: "Customer residential city."
+          - name: registration_date
+            description: "Date when the customer registered."
+          - name: customer_status
+            description: "Current customer account status (e.g., ACTIVE, INACTIVE)."
+          - name: customer_segment
+            description: "Customer tier or business segment."
+          - name: email
+            description: "Customer email address."
+          - name: phone_number
+            description: "Raw customer phone number."
+          - name: birth_date
+            description: "Customer date of birth."
+          - name: occupation
+            description: "Customer occupation."
+          - name: income_band
+            description: "Customer income bracket."
+          - name: kyc_status
+            description: "KYC verification status (VERIFIED, PENDING, REJECTED)."
+          - name: _row_num
+            description: "1-based row number assigned during Bronze ingestion."
+          - name: _source_file
+            description: "Source CSV filename."
+          - name: _batch_id
+            description: "Unique Bronze ingestion batch identifier."
+          - name: _ingested_at
+            description: "UTC timestamp when the record was ingested into Bronze."
+
+      - name: branches
+        description: "Raw branch master records ingested from branches.csv (30 rows with governance anomalies in name/city and opening_date)."
+        config:
+          loaded_at_field: _ingested_at
+          freshness:
+            warn_after: {count: 24, period: hour}
+            error_after: {count: 72, period: hour}
+        columns:
+          - name: branch_id
+            description: "Unique source branch identifier (never null)."
+            data_tests:
+              - not_null
+          - name: branch_name
+            description: "Branch display name."
+          - name: region
+            description: "Geographic region of the branch."
+          - name: branch_status
+            description: "Operational status of the branch (e.g., ACTIVE, INACTIVE)."
+          - name: branch_type
+            description: "Branch category or type."
+          - name: opening_date
+            description: "Recorded opening date of the branch."
+          - name: manager_name
+            description: "Name of the branch manager."
+          - name: city
+            description: "City where the branch is located."
+          - name: _row_num
+            description: "1-based row number assigned during Bronze ingestion."
+          - name: _source_file
+            description: "Source CSV filename."
+          - name: _batch_id
+            description: "Unique Bronze ingestion batch identifier."
+          - name: _ingested_at
+            description: "UTC timestamp when the record was ingested into Bronze."
+
+      - name: _ingestion_audit
+        description: "Bronze ingestion audit log recording row counts, column counts, and schema hashes per batch."
+        config:
+          loaded_at_field: ingested_at
+          freshness:
+            warn_after: {count: 24, period: hour}
+            error_after: {count: 72, period: hour}
+        columns:
+          - name: batch_id
+            description: "Unique ingestion batch identifier."
+            data_tests:
+              - not_null
+          - name: table_name
+            description: "Fully qualified Bronze table name."
+          - name: source_file
+            description: "Ingested source CSV filename."
+          - name: row_count
+            description: "Total rows loaded in the batch."
+          - name: column_count
+            description: "Number of source business columns (excluding lineage columns)."
+          - name: schema_hash
+            description: "Deterministic SHA-256 prefix hash of the source schema."
+          - name: columns_json
+            description: "JSON array of [column_name, column_type] pairs."
+          - name: ingested_at
+            description: "UTC timestamp when the batch completed."
+          - name: status
+            description: "Batch ingestion status (e.g., SUCCESS)."

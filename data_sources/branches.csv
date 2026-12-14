@@ -1,0 +1,31 @@
+branch_id,branch_name,region,branch_status,branch_type,opening_date,manager_name,city
+B001,Makassar Branch 1,West,ACTIVE,FLAGSHIP,2021-06-24,Timbul Palastri,Bandung
+B002,Makassar Branch 2,East,ACTIVE,PARTNER,2022-06-01,"Najam Siregar, S.E.I",Medan
+B003,Bandung Branch 3,West,ACTIVE,REGULAR,2026-05-24,Rahmi Hutasoit,Bandung
+B004,Makassar Branch 4,Central,ACTIVE,PARTNER,2017-06-28,"Pranata Pratiwi, S.Kom",Surabaya
+B005,Semarang Branch 5,East,ACTIVE,FLAGSHIP,2019-04-17,"Kayla Nababan, S.Pt",Semarang
+B006,Jakarta Branch 6,West,ACTIVE,PARTNER,2017-12-31,"Chelsea Halim, S.I.Kom",Semarang
+B007,Bandung Branch 7,Central,ACTIVE,REGULAR,2023-09-15,Luwes Pudjiastuti,Jakarta
+B008,Semarang Branch 8,West,INACTIVE,REGULAR,2021-11-24,"Anggabaya Gunarto, S.Sos",Semarang
+B009,Bandung Branch 9,East,INACTIVE,PARTNER,2020-04-20,Johan Suwarno,Semarang
+B010,Jakarta Branch 10,West,INACTIVE,FLAGSHIP,2018-06-08,Maida Utami,Semarang
+B011,Surabaya Branch 11,East,ACTIVE,REGULAR,2024-08-12,"Danu Iswahyudi, S.T.",Jakarta
+B012,Bandung Branch 12,East,ACTIVE,FLAGSHIP,2024-07-23,Victoria Narpati,Surabaya
+B013,Jakarta Branch 13,East,ACTIVE,FLAGSHIP,2026-01-08,Dr. Hani Putra,Medan
+B014,Surabaya Branch 14,East,INACTIVE,PARTNER,2016-11-25,Gandewa Saefullah,Semarang
+B015,Jakarta Branch 15,Central,INACTIVE,FLAGSHIP,2019-06-18,"Ir. Yuliana Hutapea, M.Kom.",Bandung
+B016,Semarang Branch 16,West,INACTIVE,PARTNER,2024-09-15,Usman Hakim,Makassar
+B017,Jakarta Branch 17,Central,INACTIVE,FLAGSHIP,2026-03-12,Kawaya Hasanah,Medan
+B018,Makassar Branch 18,Central,INACTIVE,FLAGSHIP,2025-06-23,"R. Gabriella Rahimah, S.Pd",Semarang
+B019,Semarang Branch 19,West,ACTIVE,FLAGSHIP,2023-07-07,Sutan Jais Iswahyudi,Bandung
+B020,Jakarta Branch 20,Central,ACTIVE,FLAGSHIP,2020-11-03,"dr. Kemba Megantara, M.TI.",Semarang
+B021,Surabaya Branch 21,West,ACTIVE,FLAGSHIP,2018-03-13,"Mala Marbun, M.TI.",Medan
+B022,Jakarta Branch 22,East,INACTIVE,REGULAR,2020-09-18,Aisyah Narpati,Semarang
+B023,Medan Branch 23,Central,INACTIVE,REGULAR,2024-03-23,"Dt. Maras Manullang, S.Sos",Semarang
+B024,Bandung Branch 24,East,INACTIVE,FLAGSHIP,2024-10-18,Eva Hakim,Semarang
+B025,Bandung Branch 25,Central,INACTIVE,PARTNER,2023-04-21,"Ella Pratama, S.Farm",Surabaya
+B026,Makassar Branch 26,Central,ACTIVE,FLAGSHIP,2020-07-08,Hairyanto Sitompul,Surabaya
+B027,Semarang Branch 27,Central,ACTIVE,FLAGSHIP,2016-09-28,"Danu Purwanti, M.Kom.",Bandung
+B028,Semarang Branch 28,Central,ACTIVE,FLAGSHIP,2019-01-06,Tami Winarsih,Bandung
+B029,Bandung Branch 29,East,INACTIVE,FLAGSHIP,2024-09-28,Taufik Puspita,Semarang
+B030,Surabaya Branch 30,Central,ACTIVE,REGULAR,2021-08-30,"drg. Umar Nasyidah, S.Farm",Jakarta

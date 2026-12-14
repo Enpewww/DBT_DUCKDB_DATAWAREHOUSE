@@ -1,0 +1,128 @@
+version: 2
+
+models:
+  - name: mart_daily_transaction_summary
+    description: "Daily operational and financial mart aggregated by date, native currency (IDR/USD strictly separated), transaction_status, region, and branch operational status. Reconciles 100% to gold.fct_transactions."
+    columns:
+      - name: transaction_date
+        description: "Transaction calendar date."
+        data_tests:
+          - not_null
+      - name: currency
+        description: "Native currency code (IDR or USD); never mixed."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['IDR', 'USD']
+      - name: transaction_status
+        description: "Transaction lifecycle status."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['SUCCESS', 'PENDING', 'FAILED']
+      - name: region
+        description: "Branch region (or UNKNOWN for broken branch FKs)."
+        data_tests:
+          - not_null
+      - name: is_active_branch
+        description: "True when the matched branch is ACTIVE."
+        data_tests:
+          - not_null
+      - name: tx_count
+        description: "Total valid transaction count in the slice."
+        data_tests:
+          - not_null
+      - name: total_amount
+        description: "Total transaction amount in native currency."
+        data_tests:
+          - not_null
+
+  - name: mart_customer_analytics
+    description: "Customer analytics and regulatory KYC mart by customer_segment, kyc_status, customer_status, city, and currency (IDR/USD strictly separated). Reconciles 100% to gold.fct_transactions."
+    columns:
+      - name: customer_segment
+        description: "Customer segment tier (or UNKNOWN for broken customer FKs)."
+        data_tests:
+          - not_null
+      - name: kyc_status
+        description: "Regulatory KYC status (VERIFIED, PENDING, REJECTED, or UNKNOWN)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['VERIFIED', 'PENDING', 'REJECTED', 'UNKNOWN']
+      - name: customer_status
+        description: "Customer account status (ACTIVE, INACTIVE, or UNKNOWN)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ACTIVE', 'INACTIVE', 'UNKNOWN']
+      - name: city
+        description: "Customer city (or UNKNOWN for broken customer FKs)."
+        data_tests:
+          - not_null
+      - name: currency
+        description: "Native currency code (IDR or USD); never mixed."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['IDR', 'USD']
+      - name: customer_count
+        description: "Total customers in the segment/KYC/status/city cohort."
+        data_tests:
+          - not_null
+      - name: active_transacting_customers
+        description: "Distinct transacting customers in the cohort and currency."
+        data_tests:
+          - not_null
+      - name: tx_count
+        description: "Total transactions in the slice."
+        data_tests:
+          - not_null
+      - name: total_amount
+        description: "Total transaction amount in native currency."
+        data_tests:
+          - not_null
+
+  - name: mart_dq_reconciliation_audit
+    description: "End-to-end Bronze -> Silver -> Quarantine -> Snapshot -> Gold reconciliation summary table per entity verifying zero row loss and zero duplication."
+    columns:
+      - name: entity_name
+        description: "Audited entity name (transactions, customers, or branches)."
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['transactions', 'customers', 'branches']
+      - name: bronze_row_count
+        description: "Total rows in Bronze raw table."
+        data_tests:
+          - not_null
+      - name: silver_clean_row_count
+        description: "Total clean deduplicated rows in Silver."
+        data_tests:
+          - not_null
+      - name: quarantine_row_count
+        description: "Total quarantined rows excluded from Silver."
+        data_tests:
+          - not_null
+      - name: mismatch_snapshot_row_count
+        description: "Total anomalous/mismatched records tracked in SCD Type 2 snapshots."
+        data_tests:
+          - not_null
+      - name: gold_row_count
+        description: "Total rows in Gold fact/dimension table."
+        data_tests:
+          - not_null
+      - name: reconciliation_status
+        description: "RECONCILED when Bronze-to-Silver and Silver-to-Gold variances are both 0."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['RECONCILED']

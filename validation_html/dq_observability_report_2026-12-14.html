@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retail Data Quality &amp; Observability Report</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --border: #dfe4ec;
+    --text: #1b2430;
+    --muted: #5c6b7d;
+    --accent: #1d4ed8;
+    --ok-bg: #dcfce7;
+    --ok-fg: #166534;
+    --warn-bg: #fef3c7;
+    --warn-fg: #92400e;
+    --crit-bg: #fee2e2;
+    --crit-fg: #991b1b;
+    --info-bg: #dbeafe;
+    --info-fg: #1e40af;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .container { max-width: 1280px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 24px 28px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 22px; }
+  header p { margin: 0; font-size: 13px; color: #cbd5e1; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .kpi-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .kpi-value { font-size: 22px; font-weight: 700; color: var(--text); }
+  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  section h2 {
+    margin: 0 0 12px 0;
+    font-size: 16px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #f8fafc;
+    font-weight: 600;
+    color: #334155;
+    white-space: nowrap;
+  }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.empty { text-align: center; color: var(--muted); padding: 18px; font-style: italic; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    background: #f1f5f9;
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn-fg); }
+  .badge-crit { background: var(--crit-bg); color: var(--crit-fg); }
+  .badge-info { background: var(--info-bg); color: var(--info-fg); }
+  .split-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 18px;
+  }
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Retail DuckDB + dbt Data Quality &amp; Observability Report</h1>
+      <p>Report Date: 2026-12-14 &middot; Environment: local &middot; Warehouse: retail_duckDB_raw.dwh &middot; Freshness SLA: 24h &middot; Run ID: run_20261214T081701Z_6abc4477 &middot; Generated: 2026-12-14T08:17:23.858059Z</p>
+    </div>
+    <div><span class="badge badge-warn">WARNING</span></div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Reconciliation Audit</div>
+      <div class="kpi-value"><span class="badge badge-ok">RECONCILED</span></div>
+      <div class="kpi-sub">3 entities audited</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">dbt Validation Results</div>
+      <div class="kpi-value">158/158 Passed</div>
+      <div class="kpi-sub">Failed: 0 &middot; Warned: 0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Quarantined Records</div>
+      <div class="kpi-value">653</div>
+      <div class="kpi-sub">Isolated in silver.quarantine_records</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Active SCD2 Mismatches</div>
+      <div class="kpi-value">836</div>
+      <div class="kpi-sub">Tracked in snapshots.snap_mismatched_*</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Gold Transactions</div>
+      <div class="kpi-value">11,747</div>
+      <div class="kpi-sub">Broken FK: 155 &middot; Fraud: 5,862</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Operational Alerts</div>
+      <div class="kpi-value">2</div>
+      <div class="kpi-sub">CRITICAL: 0 &middot; WARNING: 2</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>1. Medallion Reconciliation (Bronze &rarr; Silver &rarr; Quarantine &rarr; Snapshot &rarr; Gold &rarr; Mart)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Entity</th>
+            <th class="num">Bronze Rows</th>
+            <th class="num">Silver Clean</th>
+            <th class="num">Quarantine</th>
+            <th class="num">Mismatch Snapshot</th>
+            <th class="num">Gold Rows</th>
+            <th class="num">Unknown Members</th>
+            <th class="num">Bronze&rarr;Silver Var</th>
+            <th class="num">Silver&rarr;Gold Var</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody><tr><td><strong>branches</strong></td><td class='num'>30</td><td class='num'>30</td><td class='num'>0</td><td class='num'>28</td><td class='num'>31</td><td class='num'>1</td><td class='num'>0</td><td class='num'>0</td><td><span class="badge badge-ok">RECONCILED</span></td></tr><tr><td><strong>customers</strong></td><td class='num'>7,100</td><td class='num'>7,000</td><td class='num'>100</td><td class='num'>100</td><td class='num'>7,001</td><td class='num'>1</td><td class='num'>0</td><td class='num'>0</td><td><span class="badge badge-ok">RECONCILED</span></td></tr><tr><td><strong>transactions</strong></td><td class='num'>12,300</td><td class='num'>11,747</td><td class='num'>553</td><td class='num'>708</td><td class='num'>11,747</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td><span class="badge badge-ok">RECONCILED</span></td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Gold Transactions Currency Totals (IDR &amp; USD Strictly Separated) &amp; Freshness</h2>
+    <div class="meta-bar">
+      <span><strong>Min Tx Date:</strong> 2025-01-01 01:50:00</span>
+      <span><strong>Max Tx Date:</strong> 2026-06-05 23:27:00</span>
+      <span><strong>Max Updated At:</strong> 2026-06-07 16:32:00</span>
+      <span><strong>Max Ingested At:</strong> 2026-12-14 14:45:47.566361+07:00</span>
+      <span><strong>Late-Updated Tx:</strong> 5,967</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Currency</th>
+            <th class="num">Transaction Count</th>
+            <th class="num">Total Amount</th>
+            <th class="num">Average Amount</th>
+            <th class="num">Fraud Flagged Count</th>
+          </tr>
+        </thead>
+        <tbody><tr><td><strong>IDR</strong></td><td class='num'>5,772</td><td class='num'>IDR 14,558,027,993.00</td><td class='num'>IDR 2,522,180.87</td><td class='num'>2,880</td></tr><tr><td><strong>USD</strong></td><td class='num'>5,975</td><td class='num'>USD 15,005,879,867.00</td><td class='num'>USD 2,511,444.33</td><td class='num'>2,982</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. dbt Execution &amp; Test Results (Failures First)</h2>
+    <div class="meta-bar">
+      <span><strong>Command:</strong> test</span>
+      <span><strong>dbt Version:</strong> 1.12.8</span>
+      <span><strong>Generated At:</strong> 2026-12-14T08:17:21.965362Z</span>
+      <span><strong>Elapsed:</strong> 4.169s</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Node / Test Name</th>
+            <th>Resource Type</th>
+            <th>Schema</th>
+            <th class="num">Failures</th>
+            <th class="num">Execution Time</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_dim_branch_branch_status__ACTIVE__INACTIVE__UNKNOWN</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1822s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_dim_customer_kyc_status__VERIFIED__PENDING__REJECTED__UNKNOWN</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1821s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_dim_customer_customer_status__ACTIVE__INACTIVE__UNKNOWN</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1817s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_fct_transactions_currency__IDR__USD</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1661s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_stg_customers_kyc_status__VERIFIED__PENDING__REJECTED</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1584s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_quarantine_records_source_table__raw_transactions__raw_customers__raw_branches</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1545s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_transactions_is_late_updated</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1412s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_mart_daily_transaction_summary_transaction_status__SUCCESS__PENDING__FAILED</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1342s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_mart_dq_reconciliation_audit_reconciliation_status__RECONCILED</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1326s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_stg_customers_customer_status__ACTIVE__INACTIVE</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1311s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_stg_branches_branch_status__ACTIVE__INACTIVE</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1276s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>relationships_fct_transactions_customer_sk__customer_sk__ref_dim_customer_</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1222s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_mart_dq_reconciliation_audit_entity_name__transactions__customers__branches</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1149s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_stg_mismatched_transactions_mismatch_category__DUPLICATE__INVALID_AMOUNT__BROKEN_FK</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1130s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_stg_mismatched_branches_mismatch_category__NAME_CITY_AND_OPENING_DATE__NAME_CITY_MISMATCH__TX_BEFORE_OPENING_DATE</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1098s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_branches_branch_status</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1093s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_transactions_is_broken_customer_fk</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1086s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_quarantine_records_quarantine_reason__DUPLICATE_TRANSACTION_ID__NULL_AMOUNT__NEGATIVE_AMOUNT__DUPLICATE_CUSTOMER_ID__DUPLICATE_OR_INVALID_BRANCH_ID</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1040s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>bronze_silver_gold_reconciliation</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1015s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_branches_has_tx_before_opening</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1013s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>relationships_fct_transactions_branch_sk__branch_sk__ref_dim_branch_</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.1006s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_branches_has_name_city_mismatch</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0985s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>no_join_fanout</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0933s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_mart_daily_transaction_summary_currency__IDR__USD</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0931s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_fct_transactions_is_late_updated</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0930s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>relationships_fct_transactions_date_sk__date_sk__ref_dim_date_</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0923s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_mismatched_customers_mismatch_reason</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0905s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_daily_transaction_summary_region</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0897s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_customers__batch_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0893s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_fct_transactions_transaction_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0891s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_snap_mismatched_branches_dbt_updated_at</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0881s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_daily_transaction_summary_tx_count</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0878s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_transactions_transaction_date</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0876s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_branches_is_active</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0874s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>source_not_null_raw_branches_branch_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0873s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_mismatched_transactions_mismatch_reason</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0871s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>unique_dim_branch_branch_sk</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0869s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_transactions_branch_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0867s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_dim_customer_customer_sk</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0862s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_mart_customer_analytics_kyc_status__VERIFIED__PENDING__REJECTED__UNKNOWN</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0861s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>unique_dim_date_full_date</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0856s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_customers_customer_status</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0853s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_mismatched_branches_mismatch_category</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0853s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_dim_branch_has_name_city_mismatch</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0852s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_dim_branch_branch_status</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0847s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_customer_analytics_customer_count</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0846s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>unique_stg_customers_customer_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0846s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_customers_kyc_status</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0845s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_snap_mismatched_branches_branch_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0840s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_branches__batch_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0838s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_snap_mismatched_customers_dbt_updated_at</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0835s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_dim_customer_kyc_status</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0834s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_dq_reconciliation_audit_mismatch_snapshot_row_count</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0834s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_customer_analytics_customer_segment</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0833s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_customers_phone_digits</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0832s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_mismatched_branches_mismatch_reason</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0832s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_dim_branch_is_unknown_member</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0831s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>unique_fct_transactions_transaction_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0825s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_branches_branch_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0823s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_stg_transactions_transaction_status__SUCCESS__PENDING__FAILED</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0822s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_transactions_currency</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0820s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>unique_snap_mismatched_customers_dbt_scd_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0819s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_mart_customer_analytics_currency__IDR__USD</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0818s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_mismatched_transactions_mismatch_category</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0817s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>unique_snap_mismatched_branches_dbt_scd_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0816s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_customers_customer_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0812s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_snap_mismatched_transactions_mismatch_key</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0811s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_quarantine_records__batch_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0810s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_snap_mismatched_transactions_dbt_valid_from</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0810s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_dim_date_year</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0809s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>assert_snapshots_capture_all_mismatches</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0808s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_dim_customer_customer_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0804s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_customer_analytics_total_amount</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0804s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_snap_mismatched_customers_dbt_scd_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0804s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_dq_reconciliation_audit_quarantine_row_count</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0803s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_quarantine_records_quarantine_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0803s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>unique_stg_mismatched_customers_mismatch_key</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0800s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_snap_mismatched_transactions_dbt_scd_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0799s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_transactions_transaction_status</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0798s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>unique_stg_mismatched_transactions_mismatch_key</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0796s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_daily_transaction_summary_transaction_date</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0795s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_fct_transactions_branch_sk</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0794s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_transactions_transaction_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0791s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_quarantine_records_source_table</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0789s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_mismatched_customers_mismatch_key</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0787s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_customers_is_active</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0786s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_fct_transactions_amount</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0785s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_daily_transaction_summary_total_amount</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0785s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_dim_date_quarter</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0782s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_transactions_is_tx_before_branch_opening</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0782s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_fct_transactions_is_broken_customer_fk</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0779s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_snap_mismatched_customers_dbt_valid_from</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0778s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_dim_customer_is_unknown_member</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0774s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_mismatched_transactions_is_quarantined</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0774s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_transactions_customer_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0774s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_fct_transactions_date_sk</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0773s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>source_not_null_raw_customers_customer_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0773s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_daily_transaction_summary_is_active_branch</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0772s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_dim_date_full_date</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0771s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_dq_reconciliation_audit_reconciliation_status</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0771s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_dim_branch_branch_sk</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0770s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_snap_mismatched_transactions_mismatch_category</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0766s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_customer_analytics_tx_count</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0765s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>unique_snap_mismatched_transactions_dbt_scd_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0765s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_fct_transactions_is_broken_branch_fk</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0764s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_quarantine_records_record_pk</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0761s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_dim_date_date_sk</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0760s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>unique_dim_customer_customer_sk</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0760s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>unique_stg_mismatched_branches_branch_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0758s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_dq_reconciliation_audit_entity_name</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0752s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>source_not_null_raw_transactions_transaction_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0751s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_customer_analytics_active_transacting_customers</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0747s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_dim_date_month</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0746s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_transactions_is_broken_branch_fk</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0745s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_transactions__batch_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0736s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_customer_analytics_city</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0735s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_snap_mismatched_transactions_dbt_updated_at</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0728s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>unique_dim_customer_customer_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0728s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_mismatched_branches_branch_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0725s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>unique_dim_branch_branch_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0723s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_mismatched_customers_customer_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0721s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_dim_branch_has_tx_before_opening</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0718s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_transactions_amount</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0716s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_branches_branch_name</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0715s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_dq_reconciliation_audit_bronze_row_count</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0705s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_snap_mismatched_branches_dbt_valid_from</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0697s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_daily_transaction_summary_currency</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0691s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_fct_transactions_is_tx_before_branch_opening</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0688s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_fct_transactions_currency</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0684s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_snap_mismatched_branches_dbt_scd_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0684s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_quarantine_records_raw_payload_json</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0679s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_customers_customer_name</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0678s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_dim_branch_branch_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0677s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_customer_analytics_customer_status</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0677s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_customer_analytics_kyc_status</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0677s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>source_not_null_raw__ingestion_audit_batch_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0676s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_customer_analytics_currency</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0670s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_transactions_updated_at</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0666s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_mart_customer_analytics_customer_status__ACTIVE__INACTIVE__UNKNOWN</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0665s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_fct_transactions_customer_sk</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0663s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_dim_customer_customer_status</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0662s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>unique_dim_date_date_sk</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0658s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>accepted_values_stg_transactions_currency__IDR__USD</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0644s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_transactions_update_lag_hours</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0641s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_mismatched_transactions_mismatch_key</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0639s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_daily_transaction_summary_transaction_status</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0634s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_snap_mismatched_branches_mismatch_category</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0619s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>unique_mart_dq_reconciliation_audit_entity_name</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0607s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_quarantine_records_quarantine_reason</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0602s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_dq_reconciliation_audit_silver_clean_row_count</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0597s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_mart_dq_reconciliation_audit_gold_row_count</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0588s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_stg_transactions_transaction_date_day</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0588s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_snap_mismatched_customers_mismatch_key</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0578s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_snap_mismatched_customers_customer_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0555s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>unique_quarantine_records_quarantine_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0553s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>unique_stg_branches_branch_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0508s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>not_null_dim_date_is_weekend</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0464s</td><td>-</td></tr><tr><td><span class="badge badge-ok">PASS</span></td><td><code>unique_stg_transactions_transaction_id</code></td><td>test</td><td>dbt_test__audit</td><td class='num'>0</td><td class='num'>0.0284s</td><td>-</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="split-grid">
+    <section>
+      <h2>4. Quarantine Breakdown (silver.quarantine_records)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Source Table</th>
+              <th>Quarantine Reason</th>
+              <th class="num">Records</th>
+            </tr>
+          </thead>
+          <tbody><tr><td><code>raw.transactions</code></td><td>DUPLICATE_TRANSACTION_ID</td><td class='num'>300</td></tr><tr><td><code>raw.transactions</code></td><td>NULL_AMOUNT</td><td class='num'>172</td></tr><tr><td><code>raw.customers</code></td><td>DUPLICATE_CUSTOMER_ID</td><td class='num'>100</td></tr><tr><td><code>raw.transactions</code></td><td>NEGATIVE_AMOUNT</td><td class='num'>81</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>5. SCD Type 2 Mismatch Snapshots</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Snapshot Table</th>
+              <th class="num">Active Rows</th>
+              <th class="num">Total Versions</th>
+              <th>Active Categories</th>
+              <th>Latest Valid From</th>
+            </tr>
+          </thead>
+          <tbody><tr><td><code>snapshots.snap_mismatched_transactions</code></td><td class='num'>708</td><td class='num'>708</td><td>DUPLICATE: 300, INVALID_AMOUNT: 253, BROKEN_FK: 155</td><td>2026-12-14 14:57:27.372182</td></tr><tr><td><code>snapshots.snap_mismatched_customers</code></td><td class='num'>100</td><td class='num'>100</td><td>DUPLICATE_CUSTOMER: 100</td><td>2026-12-14 14:57:27.373479</td></tr><tr><td><code>snapshots.snap_mismatched_branches</code></td><td class='num'>28</td><td class='num'>28</td><td>NAME_CITY_MISMATCH: 24, NAME_CITY_AND_OPENING_DATE: 3, TX_BEFORE_OPENING_DATE: 1</td><td>2026-12-14 14:57:27.378065</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section>
+    <h2>6. Bronze Schema Governance (raw._ingestion_audit)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Table</th>
+            <th>Latest Batch ID</th>
+            <th class="num">Row Count</th>
+            <th class="num">Columns</th>
+            <th>Schema Hash</th>
+            <th>Ingested At</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody><tr><td><code>raw.branches</code></td><td><code>batch_20261214T074547Z_8761e5c4</code></td><td class='num'>30</td><td class='num'>8</td><td><code>433065182cd15613</code></td><td>2026-12-14 14:45:47.566361+07:00</td><td><span class="badge badge-ok">SUCCESS</span></td></tr><tr><td><code>raw.customers</code></td><td><code>batch_20261214T074547Z_8761e5c4</code></td><td class='num'>7,100</td><td class='num'>12</td><td><code>ab7116f5c32f9f73</code></td><td>2026-12-14 14:45:47.566361+07:00</td><td><span class="badge badge-ok">SUCCESS</span></td></tr><tr><td><code>raw.transactions</code></td><td><code>batch_20261214T074547Z_8761e5c4</code></td><td class='num'>12,300</td><td class='num'>14</td><td><code>2a039bb44c6516dd</code></td><td>2026-12-14 14:45:47.566361+07:00</td><td><span class="badge badge-ok">SUCCESS</span></td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>7. Operational CSV Alerts History (<code>alerts_2026-12-14.csv</code>)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp (UTC)</th>
+            <th>Severity</th>
+            <th>Status</th>
+            <th>Alert Type</th>
+            <th>Incident Ref</th>
+            <th>Task ID</th>
+            <th>Summary</th>
+            <th>Recommended Action</th>
+          </tr>
+        </thead>
+        <tbody><tr><td>2026-12-14T08:17:23.856890Z</td><td><span class="badge badge-warn">WARNING</span></td><td><span class="badge badge-warn">ACTIVE</span></td><td><code>DATA_FRESHNESS_BREACH</code></td><td>Incident 4</td><td><code>evaluate_alerts_and_mismatches</code></td><td>Gold fct_transactions freshness lag exceeds SLA (24.0h): ingestion_vs_tx=4592.31h, current_vs_tx=4592.84h, current_vs_ingestion=0.53h</td><td>Verify source transaction feed recency and schedule status; re-run ingestion if late data arrived.</td></tr><tr><td>2026-12-14T08:17:23.855156Z</td><td><span class="badge badge-warn">WARNING</span></td><td><span class="badge badge-warn">ACTIVE</span></td><td><code>MISMATCHED_DATA_DETECTED</code></td><td>Incidents 1 &amp; 2</td><td><code>evaluate_alerts_and_mismatches</code></td><td>Detected 653 quarantined record(s) and 836 active SCD2 mismatched record(s) across Bronze/Silver/Snapshots.</td><td>Inspect silver.quarantine_records and snapshots.snap_mismatched_* for root-cause remediation with upstream owners.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    Self-contained observability artifact generated by scripts/generate_validation_report.py (zero external CDN dependencies).
+  </footer>
+</div>
+</body>
+</html>
